@@ -1,18 +1,18 @@
 # Artificial Analysis Intelligence Index -> Discord
 
-Artificial Analysis의 공식 **Download Image** 버튼을 Playwright로 눌러 이미지를 내려받고,
-이전 실행의 이미지와 실제 픽셀 내용을 비교해서 **변경됐을 때만** Discord Webhook으로 전송합니다.
+Artificial Analysis의 공식 이미지와 차트에 표시된 모델 순위를 가져옵니다.
+변경이 감지되면 최신 차트에 순위·점수 변동을 표시해 Discord Webhook으로 전송합니다.
 
 ## 동작 방식
 
 1. GitHub Actions가 3시간마다 실행됩니다.
 2. `https://artificialanalysis.ai/#intelligence`를 엽니다.
-3. 지정된 XPath의 Download Image 버튼을 눌러 공식 이미지를 내려받습니다.
-4. PNG 파일 자체의 SHA가 아니라 디코딩된 실제 픽셀의 SHA-256을 계산합니다.
-   - PNG 압축 방식이나 메타데이터만 달라진 경우에는 업데이트로 보지 않습니다.
-5. `.state/last-image.sha256`과 비교합니다.
-6. 달라졌을 때만 Discord에 이미지를 올리고 새 해시를 저장소에 커밋합니다.
-7. 같으면 아무 메시지도 보내지 않고 종료합니다.
+3. Intelligence Index 차트에서 모델 ID, 표시 순서, 표시 점수를 읽고 공식 이미지를 내려받습니다.
+4. `.state/last-rankings.json`과 `.state/last-image-reference.png`를 사용해 이전 순위와 정규화한 이미지를 비교합니다.
+5. 순위가 바뀌면 차트에서 이전 순위 번호와 현재 막대를 화살표로 연결합니다. 상승은 초록색, 하락은 빨간색으로 표시합니다. 새로 표시된 모델과 점수 변동은 막대에, 차트에서 빠진 모델은 그래프 위에 표시합니다. 막대 좌표를 확인할 수 없는 이미지는 그래프 위에 순위 이동을 텍스트로 표시합니다.
+6. Discord 전송이 성공하면 새 비교 기준을 저장소에 커밋합니다. 변경이 없으면 메시지를 보내지 않습니다.
+
+순위는 차트에 표시된 왼쪽부터의 순서이며, 점수는 차트에 표시된 값입니다.
 
 ## 설치
 
@@ -32,7 +32,7 @@ Repository -> Settings -> Secrets and variables -> Actions -> New repository sec
 
 ### 3. Actions 쓰기 권한 확인
 
-워크플로가 이전 이미지 해시를 저장하기 위해 저장소에 작은 상태 파일을 커밋합니다.
+워크플로가 다음 실행의 비교에 사용할 순위 목록과 기준 이미지를 저장소에 커밋합니다.
 
 Repository -> Settings -> Actions -> General -> Workflow permissions 에서
 **Read and write permissions**가 허용되어 있어야 합니다.
@@ -43,9 +43,7 @@ Repository -> Settings -> Actions -> General -> Workflow permissions 에서
 
 Actions -> `Artificial Analysis Intelligence Index Watch` -> Run workflow
 
-첫 실행은 이전 기준값이 없기 때문에 Discord에 한 번 전송되고 `.state/last-image.sha256`이 생성됩니다.
-
-그 직후 다시 `Run workflow`를 눌렀을 때 이미지가 그대로라면 Discord에는 아무것도 올라오지 않아야 정상입니다.
+순위 기준이 없는 첫 실행은 현재 차트와 순위 목록을 저장합니다. 기존 기준이 이미지뿐인 경우에도 같은 방식으로 시작합니다. 이후 실행부터 변경 내용이 있을 때 Discord에 알림을 보냅니다.
 
 ## 확인 주기 변경
 
@@ -65,14 +63,6 @@ Actions -> `Artificial Analysis Intelligence Index Watch` -> Run workflow
 
 GitHub Actions 스케줄은 UTC 기준이지만, 여기서는 "몇 시간 간격" 확인이라 시차와 무관합니다.
 
-## 다운로드 버튼
-
-현재 1순위 XPath:
-
-`/html/body/main/div[2]/div[2]/div/div/section[1]/div[2]/div[1]/div[1]/div[1]/div[2]/div[1]/button[2]`
-
-해당 XPath가 바뀌면 accessible name 기반 fallback도 시도합니다.
-
 ## 참고
 
-다운로드 이미지 자체에 매번 달라지는 시각/랜덤 요소가 실제 픽셀로 포함된다면 매 실행을 업데이트로 인식할 수 있습니다. 그 경우 이미지 전체 대신 차트 데이터나 특정 영역만 비교하도록 변경하는 것이 더 정확합니다.
+순위와 표시 점수가 그대로여도 이미지 비교에서 변경이 감지되면, 알림 이미지에 순위·점수 변동이 없다고 표시합니다.

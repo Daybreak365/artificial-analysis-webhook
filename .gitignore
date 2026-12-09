@@ -1,4 +1,6 @@
 node_modules/
 intelligence-index.png
+intelligence-index-rankings.json
+intelligence-index-annotated.png
 debug-page.png
 *.log

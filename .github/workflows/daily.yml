@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     # Check every 3 hours. Discord is only notified when the downloaded
-    # Intelligence Index image is actually different from the previous one.
+    # Intelligence Index chart or its displayed rankings change.
     - cron: '17 */3 * * *'
 
 permissions:
@@ -52,7 +52,7 @@ jobs:
         id: compare
         run: node compare-image.mjs
 
-      - name: Send changed image to Discord
+      - name: Send annotated update to Discord
         if: steps.compare.outputs.changed == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -64,7 +64,7 @@ jobs:
             exit 1
           fi
 
-          PAYLOAD="$(printf '{"content":"🐈 **Intelligence Index** 업데이트됨\\n확인 시각: %s","allowed_mentions":{"parse":[]}}' "$DATE")"
+          PAYLOAD="$(printf '{"content":"🐈 **Intelligence Index** 업데이트됨\\n확인 시각: %s\\n순위가 바뀐 모델의 화살표는 이전 순위에서 현재 막대를 가리켜요.","allowed_mentions":{"parse":[]}}' "$DATE")"
 
           curl \
             --fail \
@@ -72,7 +72,7 @@ jobs:
             --show-error \
             -X POST \
             -F "payload_json=$PAYLOAD" \
-            -F "files[0]=@intelligence-index.png" \
+            -F "files[0]=@intelligence-index-annotated.png" \
             "${DISCORD_WEBHOOK_URL}?wait=true"
 
       - name: Save comparison state

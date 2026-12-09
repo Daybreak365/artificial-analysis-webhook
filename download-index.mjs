@@ -3,9 +3,7 @@ import fs from 'node:fs';
 
 const PAGE_URL = 'https://artificialanalysis.ai/#intelligence';
 const OUTPUT = 'intelligence-index.png';
-
-// User-provided XPath for the Artificial Analysis "Download Image" button.
-const DOWNLOAD_BUTTON_XPATH = '/html/body/main/div[2]/div[2]/div/div/section[1]/div[2]/div[1]/div[1]/div[1]/div[2]/div[1]/button[2]';
+const RANKINGS_OUTPUT = 'intelligence-index-rankings.json';
 
 function findSystemChrome() {
   const candidates = [
@@ -59,25 +57,41 @@ async function acceptCookiesIfPresent() {
   }
 }
 
-async function getDownloadButton() {
-  // 1) Exact XPath supplied by the user.
-  const exact = page.locator(`xpath=${DOWNLOAD_BUTTON_XPATH}`);
-  if (await exact.isVisible().catch(() => false)) {
-    console.log('Found Download Image button using the supplied XPath.');
-    return exact;
-  }
+async function readRankings(panel) {
+  const chart = panel.locator('svg.recharts-surface');
+  await chart.locator('.recharts-bar-rectangle [data-chart-item-id]').first().waitFor();
+  return chart.evaluate((svg) => {
+    const bars = [...svg.querySelectorAll('.recharts-bar-rectangle [data-chart-item-id]')]
+      .map((bar) => ({
+        id: bar.getAttribute('data-chart-item-id'),
+        x: Number(bar.getAttribute('x')) + Number(bar.getAttribute('width')) / 2,
+      }))
+      .sort((a, b) => a.x - b.x);
+    const labels = [...svg.querySelectorAll('.recharts-xAxis-tick-labels > g > g')]
+      .map((tick) => ({
+        name: tick.querySelector('a, title')?.textContent.trim(),
+        x: tick.transform.baseVal.getItem(0).matrix.e,
+      }))
+      .sort((a, b) => a.x - b.x);
+    const scores = [...svg.querySelectorAll('.recharts-label-list > text')]
+      .map((text) => ({ x: Number(text.getAttribute('x')), score: text.textContent.trim() }))
+      .sort((a, b) => a.x - b.x);
 
-  // 2) Fallback in case the page layout changes slightly later.
-  const fallback = page.getByRole('button', {
-    name: /download.*image|download|save.*image|export.*image/i,
-  }).first();
+    if (bars.length === 0 || new Set(bars.map(({ id }) => id)).size !== bars.length
+        || bars.length !== labels.length || bars.length !== scores.length) {
+      throw new Error('Could not match Intelligence Index bars to model names and scores.');
+    }
 
-  if (await fallback.isVisible().catch(() => false)) {
-    console.log('Exact XPath did not match; using accessible-name fallback.');
-    return fallback;
-  }
-
-  throw new Error('Could not find the Download Image button.');
+    return bars.map(({ id, x }, index) => {
+      const label = labels[index];
+      const { score, x: scoreX } = scores[index];
+      if (!id || !label.name || !/^\d+(?:\.\d+)?$/.test(score)
+          || Math.abs(x - label.x) > 2 || Math.abs(x - scoreX) > 2) {
+        throw new Error(`Could not read the model and score for chart position ${index + 1}.`);
+      }
+      return { id, name: label.name, score: Number(score) };
+    });
+  });
 }
 
 try {
@@ -94,15 +108,18 @@ try {
   // Allow the chart and controls to finish rendering.
   await page.waitForTimeout(3000);
 
-  const button = await getDownloadButton();
+  const panel = page.locator('#intelligence').getByRole('tabpanel', { name: /^Intelligence Index/i });
+  const button = panel.getByRole('button', { name: 'Download chart as image', exact: true });
   await button.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
+  const rankings = await readRankings(panel);
 
   console.log('Clicking Download Image...');
 
-  const downloadPromise = page.waitForEvent('download', { timeout: 30_000 });
-  await button.click();
-  const download = await downloadPromise;
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    button.click(),
+  ]);
 
   console.log(`Browser download filename: ${download.suggestedFilename()}`);
   await download.saveAs(OUTPUT);
@@ -112,7 +129,9 @@ try {
     throw new Error(`Downloaded file is suspiciously small: ${stats.size} bytes`);
   }
 
+  fs.writeFileSync(RANKINGS_OUTPUT, `${JSON.stringify(rankings, null, 2)}\n`);
   console.log(`Saved ${OUTPUT} (${Math.round(stats.size / 1024)} KB)`);
+  console.log(`Saved ${rankings.length} chart positions to ${RANKINGS_OUTPUT}`);
 } catch (error) {
   console.error(error);
 

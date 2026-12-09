@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { compareRankings, CURRENT_RANKINGS_PATH, readRankings, writeAnnotatedChart } from './rank-changes.mjs';
 
 const IMAGE_PATH = 'intelligence-index.png';
+const ANNOTATED_PATH = 'intelligence-index-annotated.png';
 const STATE_DIR = '.state';
 const REFERENCE_PATH = path.join(STATE_DIR, 'last-image-reference.png');
+const RANKINGS_REFERENCE_PATH = path.join(STATE_DIR, 'last-rankings.json');
 const LEGACY_HASH_PATH = path.join(STATE_DIR, 'last-image.sha256');
 
 // The downloaded chart can be visually identical while differing by tiny
@@ -59,15 +62,32 @@ if (!fs.existsSync(IMAGE_PATH)) {
   throw new Error(`${IMAGE_PATH} does not exist.`);
 }
 
+const rankings = readRankings(CURRENT_RANKINGS_PATH);
+const previousRankings = readRankings(RANKINGS_REFERENCE_PATH);
+if (previousRankings && !rankings) {
+  throw new Error(`${CURRENT_RANKINGS_PATH} is missing. Run the download step first.`);
+}
+
 fs.mkdirSync(STATE_DIR, { recursive: true });
 
 const tempReference = path.join(STATE_DIR, 'current-image-reference.png');
 await normalizeToPng(IMAGE_PATH, tempReference);
 
+if (rankings && !previousRankings) {
+  fs.renameSync(tempReference, REFERENCE_PATH);
+  fs.writeFileSync(RANKINGS_REFERENCE_PATH, `${JSON.stringify(rankings, null, 2)}\n`);
+  fs.rmSync(LEGACY_HASH_PATH, { force: true });
+  console.log('Rankings baseline created. A second snapshot is needed to report rank changes.');
+  setOutput('changed', 'false');
+  setOutput('state_updated', 'true');
+  setOutput('reason', 'rankings_baseline_created');
+  process.exit(0);
+}
+
 // If the visual baseline is missing, treat the current chart as a change once.
 // This both repairs/migrates old state and ensures the current chart is posted
 // instead of silently establishing a baseline forever.
-if (!fs.existsSync(REFERENCE_PATH)) {
+if (!rankings && !fs.existsSync(REFERENCE_PATH)) {
   fs.renameSync(tempReference, REFERENCE_PATH);
 
   if (fs.existsSync(LEGACY_HASH_PATH)) {
@@ -81,13 +101,20 @@ if (!fs.existsSync(REFERENCE_PATH)) {
   process.exit(0);
 }
 
-const previous = await readRgb(REFERENCE_PATH);
+const changes = rankings ? compareRankings(previousRankings, rankings) : [];
+const previous = fs.existsSync(REFERENCE_PATH) ? await readRgb(REFERENCE_PATH) : null;
 const current = await readRgb(tempReference);
 
 let changed = false;
 let reason = 'visually_unchanged';
 
-if (
+if (changes.length > 0) {
+  changed = true;
+  reason = 'rankings_changed';
+} else if (!previous) {
+  changed = true;
+  reason = 'visual_baseline_missing';
+} else if (
   previous.info.width !== current.info.width ||
   previous.info.height !== current.info.height ||
   previous.info.channels !== current.info.channels
@@ -139,6 +166,10 @@ if (
 }
 
 if (changed) {
+  if (rankings) {
+    await writeAnnotatedChart(IMAGE_PATH, ANNOTATED_PATH, changes, rankings.length);
+    fs.writeFileSync(RANKINGS_REFERENCE_PATH, `${JSON.stringify(rankings, null, 2)}\n`);
+  }
   fs.renameSync(tempReference, REFERENCE_PATH);
   console.log('Meaningful visual change detected.');
   setOutput('changed', 'true');
