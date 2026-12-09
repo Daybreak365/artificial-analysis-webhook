@@ -163,7 +163,9 @@ export async function writeAnnotatedChart(image, output, changes, modelCount) {
   const split = bars.length ? Math.max(1, Math.min(...bars.map(({ top }) => top)) - 4) : 0;
   const noteHeight = notes.length * 23;
   const arrowHeight = laneCount ? 32 + laneCount * 14 : 0;
-  const gap = noteHeight + arrowHeight + (hasNewModels ? 20 : 0);
+  // Keep the arrowhead below the source badge when two models swap adjacent slots.
+  const clearance = hasNewModels ? 20 : laneCount ? 12 : 0;
+  const gap = noteHeight + arrowHeight + clearance;
   const sourceY = split + noteHeight + arrowHeight - 12;
   const outputHeight = height + gap;
   const markings = [];
