@@ -1,0 +1,152 @@
+[
+  {
+    "id": "593f2d23-247b-41c9-a679-cebd225f0a9a",
+    "name": "Claude Fable 5.2 (max)",
+    "score": 65
+  },
+  {
+    "id": "75c1b0b8-9db3-4c7e-95be-d74e59defee4",
+    "name": "GPT-6.2 Astra (max)",
+    "score": 62
+  },
+  {
+    "id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
+    "name": "Gemini 4 Neon (xhigh)",
+    "score": 62
+  },
+  {
+    "id": "909ed0ba-bcc5-4f38-8162-08a4e187a772",
+    "name": "Gemini 4 Carbon (high)",
+    "score": 60
+  },
+  {
+    "id": "2f3c4dc9-a450-4303-8697-0237257cf08f",
+    "name": "Claude Opus 5.5 (max)",
+    "score": 59
+  },
+  {
+    "id": "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
+    "name": "GPT-6.2 Sol (max)",
+    "score": 57
+  },
+  {
+    "id": "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
+    "name": "Claude Sonnet 5.5 (max)",
+    "score": 55
+  },
+  {
+    "id": "dad0e3b1-e3e7-477a-99f9-c14457a91114",
+    "name": "Gemini 4 Hydrogen (xhigh)",
+    "score": 54
+  },
+  {
+    "id": "b0c462cf-f2d0-4126-9434-28db9502219f",
+    "name": "GPT-6.1 Terra (max)",
+    "score": 51
+  },
+  {
+    "id": "e994a6e0-d36b-4dab-8ae1-c1b469e4d9e2",
+    "name": "Muse Wonder Full (max)",
+    "score": 50
+  },
+  {
+    "id": "016154a8-f4e4-4ba2-a4ac-58f4ec7bfb8a",
+    "name": "MiniMax-M4 (max)",
+    "score": 47
+  },
+  {
+    "id": "665c67ca-09eb-48f0-a7a3-0096e1d5de51",
+    "name": "Kimi K3.1 Pro",
+    "score": 47
+  },
+  {
+    "id": "ff2f3f3d-783f-4e27-8a39-47237501a313",
+    "name": "Muse Wonder (max)",
+    "score": 44
+  },
+  {
+    "id": "fef6625d-9097-45f6-95c0-bcaa06e3d8e1",
+    "name": "Qwen4 Max",
+    "score": 43
+  },
+  {
+    "id": "fb2872e1-cd16-4f4d-8ef1-fcd7682ec0b5",
+    "name": "GLM-5.4 (max)",
+    "score": 42
+  },
+  {
+    "id": "77d3633a-0341-4326-965b-6dd3fc23cb55",
+    "name": "Muse Ember 1.1 (max)",
+    "score": 41
+  },
+  {
+    "id": "d17d37b6-218d-4933-a82e-02a44da5d142",
+    "name": "Amazon Ergo",
+    "score": 38
+  },
+  {
+    "id": "7d064a11-6e78-4030-b535-cdf940615041",
+    "name": "Claude Haiku 5.5 (max)",
+    "score": 37
+  },
+  {
+    "id": "59627802-1546-422c-9a65-65b61c022d36",
+    "name": "Grok 4.7 (xhigh)",
+    "score": 35
+  },
+  {
+    "id": "d274918e-ea82-4951-8b37-8ed9ab898dbc",
+    "name": "Tencent Hy4",
+    "score": 35
+  },
+  {
+    "id": "7658b3fe-bf11-42c1-a82b-05166eae1755",
+    "name": "Ling 3.2 Flash",
+    "score": 33
+  },
+  {
+    "id": "f151fd0b-2139-40cf-a3ec-995e8cedc592",
+    "name": "DeepSeek V4.1 Flash 1017 (max)",
+    "score": 32
+  },
+  {
+    "id": "e2ed7885-d46b-4da7-a873-f12f88af0081",
+    "name": "Inkling 2 Small",
+    "score": 31
+  },
+  {
+    "id": "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
+    "name": "GPT-6 Luna (max)",
+    "score": 28
+  },
+  {
+    "id": "ea5019ae-b0b7-49a5-80b3-0e584807af0f",
+    "name": "Mistral Large 4 (high)",
+    "score": 26
+  },
+  {
+    "id": "ddfa876f-ec7d-4b90-8d60-24b6dde38328",
+    "name": "Qwen4 35B A3B (xhigh)",
+    "score": 25
+  },
+  {
+    "id": "c59f8f9b-343a-4baf-9ac9-1845f16232b7",
+    "name": "Solar Mini 4.5",
+    "score": 24
+  },
+  {
+    "id": "bb3d7e75-8e22-4082-b9d6-1db0803e042f",
+    "name": "K2 Horizon 375B A23B",
+    "score": 18
+  },
+  {
+    "id": "69468cce-7b5c-414a-b498-41df4c34df85",
+    "name": "Beam 1.0",
+    "score": 18
+  },
+  {
+    "id": "e2c0623e-c855-4a61-bb66-be1f1ed43234",
+    "name": "Nemotron 3.5 Super VL",
+    "score": 14
+  }
+]
