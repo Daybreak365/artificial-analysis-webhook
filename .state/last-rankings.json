@@ -80,6 +80,11 @@
     "score": 41
   },
   {
+    "id": "80ecf181-9035-4955-b4b1-5fe885ebeb1d",
+    "name": "DeepSeek V4.1 Flash 1214 (max)",
+    "score": 41
+  },
+  {
     "id": "d17d37b6-218d-4933-a82e-02a44da5d142",
     "name": "Amazon Ergo",
     "score": 38
@@ -103,11 +108,6 @@
     "id": "7658b3fe-bf11-42c1-a82b-05166eae1755",
     "name": "Ling 3.2 Flash",
     "score": 33
-  },
-  {
-    "id": "f151fd0b-2139-40cf-a3ec-995e8cedc592",
-    "name": "DeepSeek V4.1 Flash 1017 (max)",
-    "score": 32
   },
   {
     "id": "e2ed7885-d46b-4da7-a873-f12f88af0081",
