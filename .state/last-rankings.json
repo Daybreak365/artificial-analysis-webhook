@@ -85,6 +85,11 @@
     "score": 41
   },
   {
+    "id": "44cb7922-27b5-4333-b054-108e6178a519",
+    "name": "Mistral 5 Flash (max)",
+    "score": 40
+  },
+  {
     "id": "d17d37b6-218d-4933-a82e-02a44da5d142",
     "name": "Amazon Ergo",
     "score": 38
@@ -118,11 +123,6 @@
     "id": "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
     "name": "GPT-6 Luna (max)",
     "score": 28
-  },
-  {
-    "id": "ea5019ae-b0b7-49a5-80b3-0e584807af0f",
-    "name": "Mistral Large 4 (high)",
-    "score": 26
   },
   {
     "id": "ddfa876f-ec7d-4b90-8d60-24b6dde38328",
