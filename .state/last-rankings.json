@@ -1,5 +1,10 @@
 [
   {
+    "id": "a2357475-4e83-47bf-91a7-bf69f9c24c90",
+    "name": "Claude Opus 5.6 (max)",
+    "score": 65
+  },
+  {
     "id": "593f2d23-247b-41c9-a679-cebd225f0a9a",
     "name": "Claude Fable 5.2 (max)",
     "score": 62
@@ -10,14 +15,14 @@
     "score": 61
   },
   {
-    "id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
-    "name": "Gemini 4 Neon (xhigh)",
+    "id": "33fa44c1-6be4-4eb6-9543-bca3a6f6a132",
+    "name": "Claude Sonnet 5.6 (max)",
     "score": 59
   },
   {
-    "id": "2f3c4dc9-a450-4303-8697-0237257cf08f",
-    "name": "Claude Opus 5.5 (max)",
-    "score": 55
+    "id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
+    "name": "Gemini 4 Neon (xhigh)",
+    "score": 59
   },
   {
     "id": "909ed0ba-bcc5-4f38-8162-08a4e187a772",
@@ -33,11 +38,6 @@
     "id": "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
     "name": "GPT-6.2 Sol (max)",
     "score": 54
-  },
-  {
-    "id": "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
-    "name": "Claude Sonnet 5.5 (max)",
-    "score": 52
   },
   {
     "id": "b0c462cf-f2d0-4126-9434-28db9502219f",
